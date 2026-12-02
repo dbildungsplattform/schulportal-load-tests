@@ -6,7 +6,7 @@ All URIs are relative to _http://localhost_
 | --------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------ |
 | [**authenticationControllerInfo**](AuthApi.md#authenticationControllerInfo)                   | **GET** /api/auth/logininfo      | Info about logged in user.           |
 | [**authenticationControllerLogin**](AuthApi.md#authenticationControllerLogin)                 | **GET** /api/auth/login          | Used to start OIDC authentication.   |
-| [**authenticationControllerLogout**](AuthApi.md#authenticationControllerLogout)               | **GET** /api/auth/logout         | Used to log out the current user.    |
+| [**authenticationControllerLogout**](AuthApi.md#authenticationControllerLogout)               | **POST** /api/auth/logout        | Used to log out the current user.    |
 | [**authenticationControllerResetPassword**](AuthApi.md#authenticationControllerResetPassword) | **GET** /api/auth/reset-password | Redirect to Keycloak password reset. |
 
 # **authenticationControllerInfo**

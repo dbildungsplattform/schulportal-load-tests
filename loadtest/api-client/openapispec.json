@@ -20,7 +20,7 @@
       }
     },
     "/api/auth/logout": {
-      "get": {
+      "post": {
         "operationId": "AuthenticationController_logout",
         "summary": "Used to log out the current user.",
         "parameters": [],

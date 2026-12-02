@@ -104,8 +104,8 @@ export function getLogin(query: Array<string>) {
   return response;
 }
 
-export function getLogout() {
-  const response = makeHttpRequest("get", "auth/logout");
+export function postLogout() {
+  const response = makeHttpRequest("post", "auth/logout");
   check(response, defaultHttpCheck);
   return response;
 }

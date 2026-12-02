@@ -1,4 +1,4 @@
-import { getLogout } from "../util/api.ts";
+import { postLogout } from "../util/api.ts";
 
 export interface PageObject {
   name: string;
@@ -7,6 +7,6 @@ export interface PageObject {
 }
 
 export function logout() {
-  const res = getLogout();
+  const res = postLogout();
   return res;
 }

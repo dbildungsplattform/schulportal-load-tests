@@ -115,7 +115,7 @@ export class AuthApiRequestFactory extends BaseAPIRequestFactory {
     // Make Request Context
     const requestContext = _config.baseServer.makeRequestContext(
       localVarPath,
-      HttpMethod.GET,
+      HttpMethod.POST,
     );
     requestContext.setHeaderParam("Accept", "application/json, */*;q=0.8");
 

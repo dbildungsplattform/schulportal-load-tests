@@ -95,24 +95,47 @@ export function makeHttpRequest(
       },
       "HTTP ERROR",
     );
+
   return response;
 }
 
 export function getLogin(query: Array<string>) {
   const response = makeHttpRequest("get", "auth/login", { query });
   check(response, defaultHttpCheck);
+
   return response;
 }
 
+function getLogoutRequestParams(): RefinedParams<ResponseType | undefined> {
+  const csrfResponse = makeHttpRequest("get", "auth/csrf-token");
+  check(csrfResponse, {
+    "got expected csrf status": getStatusChecker([200, 401]),
+    ...defaultTimingCheck,
+  });
+
+  if (csrfResponse.status === 401) return {};
+  if (csrfResponse.status !== 200)
+    fail(`Logout CSRF token request failed with HTTP ${csrfResponse.status}`);
+
+  const csrfToken = csrfResponse.json("csrfToken");
+  if (typeof csrfToken !== "string" || csrfToken.length === 0)
+    fail("Logout CSRF token is missing or invalid");
+
+  return { headers: { "X-CSRF-Token": csrfToken } };
+}
+
 export function postLogout() {
-  const response = makeHttpRequest("post", "auth/logout");
+  const params = getLogoutRequestParams();
+  const response = makeHttpRequest("post", "auth/logout", { params });
   check(response, defaultHttpCheck);
+
   return response;
 }
 
 export function getLoginInfo() {
   const response = makeHttpRequest("get", "auth/logininfo");
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as UserinfoResponse;
 }
 
@@ -124,6 +147,7 @@ export function getServiceProviders() {
     name: string;
     url: string;
   }>;
+
   return providers as unknown as Array<ServiceProviderResponse>;
 }
 
@@ -147,6 +171,7 @@ export function getServiceProviderLogos(providers: Array<{ id: string }>) {
 export function getOrganisationen(query?: Array<string>) {
   const response = makeHttpRequest("get", "organisationen", { query });
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as Array<OrganisationResponse>;
 }
 
@@ -178,6 +203,7 @@ export function getParentOrganisationenByIds(organisationIds: Array<string>) {
     "got expected status": getStatusChecker([200, 201]),
     ...defaultTimingCheck,
   });
+
   return response.json() as unknown as ParentOrganisationenResponse;
 }
 
@@ -190,6 +216,7 @@ export function postOrganisationen(bodyParams: CreateOrganisationBodyParams) {
     body,
     params,
   });
+
   return response;
 }
 
@@ -197,6 +224,7 @@ export function deleteKlasse(id: string) {
   const response = del(url`${backendUrl}/organisationen/${id}/klasse`, null, {
     tags: { resource: "organisationen/${id}/klasse" },
   });
+
   return response;
 }
 
@@ -204,24 +232,28 @@ export function getPersonenIds(
   personen?: PersonFrontendControllerFindPersons200Response,
 ): Set<string> {
   if (!personen) personen = getPersonen(["limit=30"]);
+
   return new Set(personen.items.map(({ person }) => person.id));
 }
 
 export function getPersonen(query?: Array<string>) {
   const response = makeHttpRequest("get", "personen-frontend", { query });
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as PersonFrontendControllerFindPersons200Response;
 }
 
 export function getPersonById(id: string, query?: Array<string>) {
   const response = makeHttpRequest("get", `personen/${id}`, { query });
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as PersonendatensatzResponse;
 }
 
 export function getPersonInfo(query?: Array<string>) {
   const response = makeHttpRequest("get", `person-info`, { query });
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as PersonInfoResponse;
 }
 
@@ -233,6 +265,7 @@ export function deletePersonById(id: string) {
     "got expected status": getStatusChecker(204),
     ...defaultTimingCheck,
   });
+
   return response;
 }
 
@@ -251,6 +284,7 @@ export function getPersonenUebersicht(personIds: Set<string>) {
     "got 201": getStatusChecker(201),
     ...defaultTimingCheck,
   });
+
   return response.json(
     "items",
   ) as unknown as DBiamPersonenuebersichtControllerFindPersonenuebersichten200Response["items"];
@@ -262,6 +296,7 @@ export function getPersonenUebersichtById(personId: string) {
     `dbiam/personenuebersicht/${personId}`,
   );
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as DBiamPersonenuebersichtResponse;
 }
 
@@ -270,6 +305,7 @@ export function getRollenAsAdmin(query?: Array<string>) {
     query,
   });
   check(response, defaultHttpCheck);
+
   return response.json(
     "moeglicheRollen",
   ) as unknown as FindRollenResponse["moeglicheRollen"];
@@ -288,6 +324,7 @@ export function getPersonenkontextWorkflowStep(query?: Array<string>) {
     query,
   });
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as PersonenkontextWorkflowResponse;
 }
 
@@ -305,6 +342,7 @@ export function postPersonenkontextWorkflow(
     "got 201": getStatusChecker(201),
     ...defaultTimingCheck,
   });
+
   return response.json() as unknown as DBiamPersonResponse;
 }
 
@@ -313,6 +351,7 @@ export function getTwoFactorRequired(query: Array<string>) {
     query,
   });
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as TokenRequiredResponse;
 }
 
@@ -321,16 +360,19 @@ export function getTwoFactorState(query: Array<string>) {
     query,
   });
   check(response, defaultHttpCheck);
+
   return response.json() as unknown as TokenStateResponse;
 }
 
 export function resetPassword(personId: string) {
   const response = patch(url`${backendUrl}personen/${personId}/password`);
+
   return response;
 }
 
 export function getResetPassword(query: Array<string>) {
   const response = makeHttpRequest("get", "auth/reset-password", { query });
+
   return response;
 }
 
@@ -350,5 +392,6 @@ export function putPersonLock(personId: string, lock: boolean) {
     body,
     params,
   );
+
   return response;
 }

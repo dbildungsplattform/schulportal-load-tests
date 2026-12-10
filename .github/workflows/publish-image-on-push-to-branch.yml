@@ -19,6 +19,8 @@ jobs:
     with:
       image_name: "schulportal-load-tests"
       run_trivy_scan: true
+      trivy_severity: "CRITICAL,HIGH,MEDIUM"
+      limit-severities-for-sarif: true
       image_tag_generation: "ticket_from_branch"
       add_latest_tag: false
       container_registry: "ghcr.io"

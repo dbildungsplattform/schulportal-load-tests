@@ -69,7 +69,7 @@ In `charts/schulportal-load-tests/values.yaml` define a scenario with your desir
 
 ### Setup
 
-You will need a working installation of k6. ([How to install k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)).
+Use k6 2.4.0 to match the [Docker image](./Dockerfile). k6 handles TypeScript natively; no compatibility flag is needed. ([How to install k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)).
 
 You have to provide `loadtest/data/users.json` with usernames, passwords and role for the tests to work. An example is provided in `loadtest/data/`.
 

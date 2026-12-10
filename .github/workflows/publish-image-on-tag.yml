@@ -15,10 +15,11 @@ jobs:
       packages: write
       security-events: write
       contents: read
-    uses: dBildungsplattform/dbp-github-workflows/.github/workflows/image-publish-trivy.yaml@5.0.0
+    uses: dBildungsplattform/dbp-github-workflows/.github/workflows/image-publish-trivy.yaml@8
     with:
       image_name: "schulportal-load-tests"
       run_trivy_scan: true
       image_tag_generation: "version_git_tag"
       add_latest_tag: true
       container_registry: "ghcr.io"
+      report_location: "Dockerfile"

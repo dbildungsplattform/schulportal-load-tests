@@ -2,6 +2,7 @@ import { check, fail } from "k6";
 
 import {
   del,
+  expectedStatuses,
   get,
   patch,
   put,
@@ -107,7 +108,9 @@ export function getLogin(query: Array<string>) {
 }
 
 function getLogoutRequestParams(): RefinedParams<ResponseType | undefined> {
-  const csrfResponse = makeHttpRequest("get", "auth/csrf-token");
+  const csrfResponse = makeHttpRequest("get", "auth/csrf-token", {
+    params: { responseCallback: expectedStatuses(200, 401) },
+  });
   check(csrfResponse, {
     "got expected csrf status": getStatusChecker([200, 401]),
     ...defaultTimingCheck,
